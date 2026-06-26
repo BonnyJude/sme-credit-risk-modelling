@@ -25,7 +25,7 @@ To build an end-toend credit resk assessment pripeline for Small and Medium Ente
 * [] **Objective 2.2:** Write complec SQL queries utilizing INNER JOIN statements to link companies with their respective financial records and loan outcomes.
 * [] **Objective 2.3:** Calculate key financial risk metrics directly within the SQL query using mahtematical operations (e.g., calculating a proxy for a business's leverage by comparing total debt to annual revenue).
 * [] **Objective 2.4:** Calculate the company "vintage" (age of the business at the time of the loan) using SQL date/time functions on the registration date.
-* [] **Objective 2.5:** Filter out any intentionally injected anomalous rows or missing data fields using SQL WHERE clauses.
+* [] **Objective 2.5:** Conduct a data quality audit for anomalous rows or missing data fields using SQL WHERE clauses.
 * [] **Objective 2.6:** Export the final consolidated query results into a structured Pandas DataFrame (report_df) and save it as a baseline file for the next phase.
 
 ### Stage 3: Exploratory Data Analysis & Predictive Modelling (0notebooks\3_eda_and_modelling.ipynb)
