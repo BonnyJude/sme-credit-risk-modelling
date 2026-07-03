@@ -1,38 +1,77 @@
-# Project Manifest: SME Loan Risk Analysis & BI Pipeline
+## End-to-End SME Credit Risk Modelling Project Manifest
+This project manifest outlines the blueprint for building a mathematically sound, end-to-end credit risk engine. The project simulates a realistic Small and Medium Enterprise (SME) lending portfolio, engineers predictive features using SQL, and builds robust machine learning models to predict default probabilities.
+## High-Level Success Criteria
 
-## 1. Project Objective
-To build an end-toend credit resk assessment pripeline for Small and Medium Enterprises (SMEs). This project serves as a learning bridge transitioning into Business Intelligence (BI) and Data Engineering using relational databases.
 
-## 2. Technical Stack
-* **Data Generation:** Python, faker, numpy
-* **Data Storage & Engineering:** sqlite3, SQL (Joins, Aggregations)
-* **Data Science & Analytics:** pandas, matplotlib, seaborn, scikit-learn /xgboost
+| Metric | Target |
+| :--- | :--- |
+| **Total Portfolio Volume** | 10,000 unique companies |
+| **Target Default Rate** | 8–10% (Traditional Bank) |
+| **Baseline Performance (Logistic Regression)** | ROC-AUC \ge 0.80 (Gini \ge 0.60) |
+| **Advanced Performance (XGBoost / LightGBM)** | ROC-AUC \ge 0.88 (Gini \ge 0.76) |
+| **Feature Parameters** | 15–20 Observable Drivers | 2–3 Hidden Simulation Variables |
+| **Data Integrity & Calibration** | Zero target leakage | Well-calibrated probability curves |
 
-## 3. Steps
 
-### Stage 1: Data Generation & database ingestion (notebooks\01_data_generation.ipynb)
-**Goal:** Create a realistic, relational database environment from scratch using programmatic data generation.
-* [] **Objective 1.1:** Initialize faker generator and set a random seed to ensure data generation is reproducible.
-* [] **Objective 1.2:** Generate the **Firmographics Table** (sme_companies) containing baseline company profile data (names, industry sectors, registration dates).
-* [] **Objective 1.3:** Generate the **Financial Records Table** (financial_records) using logical distribitions to simulate annual revenues, average bank balances, and cash floe volatility.
-* [] **Objective 1.4:** Generate the **Loan History Table** (loan_history) containing loan amounts, terms, interest rates, and an engineered default_status flag based on hidden risk rules (e.g., high volatility or low revenue increases default probability).
-* [] **Objective 1.5:** Establish a local connection using sqlite3 and write the generated DataFrames into three distinct tables within data/sme_credit_risk.db.
-* [] **Objective 1.6:** Run basic SQL verification queries (SELECT* LIMIT 5) to confirm the schema and constraints are properly configured in the database file.
-
-### Stage 2: Preprocessing & Feature Extraction (notebooks\02_sql_preprocessing.ipynb)
-**Goal:** Act as a BI Developer / Data Engineer to query, join, and aggregate raw data into a clean analytical dataset.
-* [] **Objective 2.1:** Open a connection to sme_credit_risk.db within the notebook and test pulling data into Pandas using pd.read_sql_query().
-* [] **Objective 2.2:** Write complec SQL queries utilizing INNER JOIN statements to link companies with their respective financial records and loan outcomes.
-* [] **Objective 2.3:** Calculate key financial risk metrics directly within the SQL query using mahtematical operations (e.g., calculating a proxy for a business's leverage by comparing total debt to annual revenue).
-* [] **Objective 2.4:** Calculate the company "vintage" (age of the business at the time of the loan) using SQL date/time functions on the registration date.
-* [] **Objective 2.5:** Conduct a data quality audit for anomalous rows or missing data fields using SQL WHERE clauses.
-* [] **Objective 2.6:** Export the final consolidated query results into a structured Pandas DataFrame (report_df) and save it as a baseline file for the next phase.
-
-### Stage 3: Exploratory Data Analysis & Predictive Modelling (0notebooks\3_eda_and_modelling.ipynb)
-**Goal:** Discover the hidden risk patterns through visual reporting and train a machine learning model to predict default risks.
-* [] **Objective 3.1:** Inspect the structured report_df for data types, missing values, or distribution imbalances, handling any final preprocessing.
-* [] **Objective 3.2:** Conduct Business Intelligence EDA by buildign visualisations (e.g., default rates broken down by industry sector or business age) to uncover the risk rules.
-* [] **Objective 3.3:** Split the dataset into training and testing sets, ensuring proper stratification since loan defaults are typically imbalanced (fewer defaults than non-defaults).
-* [] **Objective 3.4:** Set up a baseline classification pipeline (such as Logistic Regression for interpretability) followed by a tree-based ensemble model (like XGBoost or Random Forest) to capture non-lnear relationships.
-* [] **Objective 3.5:** Evaluate the models using BI-focused classification metris: Precision (to minimize false approvals), Recall (to catch as many defaults as possible), and ROC-AUC.
-* [] **Objective 3.6:** Unpack the model's decision-making process using feature importance plots to identify the top driving indicators of SME loan default.
+## Notebook 1: Synthetic Data Generation (Python)
+**Goal:** Create a realistic synthetic credit portfolio that replicates the performance and risk distribution of a commercial bank's SME lending book.
+### Objectives & Implementation Layers
+ * **Layer 1: Schema & Framework Design**
+   * Define the structural schema for all observable features to ensure downstream compatibility.
+ * **Layer 2: Hidden Variable Simulation**
+   * Establish 3 latent variables: **Business Quality**, **Management Quality**, and **Economic Sensitivity**. These variables drive the simulation but will be excluded from the final machine learning dataset.
+ * **Layer 3: Company Profile Generation (Step 1)**
+   * Generate 10,000 firms with features: Company ID, Company Name, Industry Sector, Geopolitical Zone, Registration Date, and Business Age.
+ * **Layer 4: Financial Statement Generation (Step 2)**
+   * Simulate two years (2024–2025) of economically consistent financial metrics correlated via the hidden latent variables:
+     * Annual Revenue & Revenue Growth
+     * Total Debt & Average Bank Balance
+     * Operating Margin, Current Ratio, & Interest Coverage Ratio (ICR)
+     * Cash Flow Volatility
+ * **Layer 5: Loan Application & Underwriting Engine (Steps 3 & 4)**
+   * Generate application profiles: Loan Amount, Term, Estimated Monthly Payment, Loan-to-Revenue Ratio, and Interest Rate.
+   * Construct a continuous scoring model driven by 14–16 weighted continuous observable metrics.
+   * Pass the continuous credit score through a logistic function (Sigmoid) to generate a true **Probability of Default (PD)**, resolving the final default state via a Bernoulli trial.
+ * **Layer 6: Statistical Calibration & Export (Step 5)**
+   * Calibrate the portfolio default rate using the logistic intercept as the primary tuning parameter.
+   * Export data into a structured SQLite database with three core tables: sme_companies, financial_records, and loan_history.
+## Notebook 2: SQL Feature Engineering
+**Goal:** Cleanse, join, and transform raw database tables to reconstruct the underwriting engine's logical drivers without exposing hidden simulation variables.
+### Objectives & Engineered Features
+ * **Objective:** Extract records from SQLite and use robust relational queries to build analytical data pipelines while strictly avoiding target leakage.
+ * **Feature Engineering Checklist:**
+   1. **Leverage & Coverage:** Debt-to-Revenue, Loan-to-Revenue, Coverage, Cash-to-Debt, Current, and Interest Coverage Ratios.
+   2. **Operational Metrics:** Revenue Growth, Operating Margin, Business Vintage, and Revenue per Year in Operation.
+   3. **Risk & Macro Disaggregation:** Sector Risk Flag, Regional Risk Flag, Volatility Category, Revenue Size Bucket, and Loan Size Bucket.
+   4. **Trend & Trajectory:** Net Debt Change over the 2-year window, Estimated Monthly Payments, and justified interaction terms.
+## Notebook 3: Machine Learning & Evaluation
+**Goal:** Train, evaluate, and interpret predictive models to classify borrower defaults, validating their ranking power and statistical calibration against the simulator's ground truth.
+### 1. Exploratory Data Analysis (EDA)
+ * Assess class balance profiles.
+ * Construct a feature correlation matrix to evaluate multicollinearity.
+ * Analyse distribution anomalies across continuous variables.
+ * Calculate historical default rates segmented by industry sector and geographic region.
+### 2. Preprocessing & Pipeline Architecture
+ * Partition data into clean train/test splits.
+ * Apply one-hot encoding for categorical variables.
+ * Implement feature scaling (essential for the Logistic Regression baseline).
+ * Encapsulate transformations inside repeatable pipeline objects.
+### 3. Model Training & Selection
+ * **Model 1: Logistic Regression** — Baseline scorecard providing high interpretability.
+ * **Model 2: Random Forest** — Serves as a conceptual middle ground, demonstrating the ensemble bagging effect without sequential boosting complexity.
+ * **Model 3: XGBoost** — Advanced tree ensemble capturing complex non-linear interactions.
+ * **Model 4: LightGBM** — Highly efficient gradient boosting implementation to compare head-to-head with XGBoost on tabular training speed and performance.
+### 4. Credit Risk Evaluation Metrics
+ * **Discrimination & Ranking Metrics:**
+   * **ROC-AUC & Precision-Recall (PR) Curves**
+   * **Gini Coefficient:** Calculated as 2 \times \text{AUC} - 1 to align with standard banking benchmarks.
+   * **Kolmogorov-Smirnov (KS) Statistic:** Measuring the maximum vertical separation between the cumulative distributions of defaults and non-defaults.
+ * **Operational Classification Metrics:**
+   * Confusion Matrix, Precision, Recall, and F1-Score.
+### 5. Probability Calibration Check
+ * **Objective:** Verify that the predicted probabilities align with actual default frequencies.
+ * **Implementation:** Construct a **Reliability Diagram** by plotting predicted probabilities against actual default rates across binned intervals. Because the simulator generates true underlying PDs, this step explicitly audits whether the models are well-calibrated rather than just highly predictive rankers.
+### 6. Model Explainability & Transparency
+ * Extract and translate Logistic Regression coefficients into traditional risk weights.
+ * Map global feature importances for tree-based models (Random Forest, XGBoost, LightGBM).
+ * Compute local and global **SHAP values** to audit decision transparency and ensure logical consistency with the original data generation rules.
