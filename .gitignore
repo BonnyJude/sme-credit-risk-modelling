@@ -28,3 +28,7 @@ README_checklist.md
 
 # AI
 .agents/
+
+# Data files
+*.db
+*.csv
