@@ -20,5 +20,11 @@ build/
 *.egg-info/
 
 # AI Assistant Documents
-#project_manifest.md
-config/
+agents.md
+README_checklist.md
+
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
+
+# AI
+.agents/
